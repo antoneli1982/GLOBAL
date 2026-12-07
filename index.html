@@ -156,6 +156,7 @@
                 background:var(--card-accent); opacity:.85}
   .tool::after{content:""; position:absolute; inset:0; border-radius:var(--radius);
                box-shadow:inset 0 0 0 1px transparent; pointer-events:none; transition:box-shadow .25s}
+  .henry-preview{display:block;width:84px;height:84px;border-radius:14px}
   .tool:hover{transform:translateY(-5px); border-color:var(--card-accent);
               background:var(--panel-hi); box-shadow:var(--shadow)}
   .tool:hover::after{box-shadow:inset 0 0 34px -12px var(--card-accent)}
@@ -532,6 +533,13 @@
       accent: "#34d3c0"
     },
     {
+      image:  "./henry-blink.svg",
+      name:   "8 IN DO",
+      desc:   "Investigue falhas e acompanhe as ações do relatório 8D com o Henry.",
+      url:    "https://8indo.unismartsolution.com.br/",
+      accent: "#16c7ff"
+    },
+    {
       emoji:  "📰",
       name:   "Transbordo News",
       desc:   "Notícias, comunicados e atualizações do transbordo",
@@ -573,7 +581,7 @@
       <a class="tool${offline ? " is-offline" : ""}" role="listitem" href="${t.url}"
          style="--card-accent:${t.accent}" aria-label="Abrir ${t.name}${offline ? " (fora do ar)" : ""}">
         <div class="tool-top">
-          <div class="icon" aria-hidden="true">${t.emoji}</div>
+          ${t.image ? `<img class="henry-preview" src="${t.image}" alt="Henry 8D">` : `<div class="icon" aria-hidden="true">${t.emoji}</div>`}
           ${alertHtml}
         </div>
         <h2 class="tool-name">${t.name}</h2>
