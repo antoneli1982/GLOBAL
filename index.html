@@ -156,8 +156,17 @@
                 background:var(--card-accent); opacity:.85}
   .tool::after{content:""; position:absolute; inset:0; border-radius:var(--radius);
                box-shadow:inset 0 0 0 1px transparent; pointer-events:none; transition:box-shadow .25s}
-  .lion-preview{display:block;width:220px;max-width:100%;height:auto;border-radius:12px}
-  .henry-preview{display:block;width:84px;height:84px;border-radius:14px}
+  .entry-cover{position:relative;box-sizing:border-box;display:flex;flex-direction:column;
+    justify-content:space-between;align-items:flex-start;width:220px;max-width:100%;
+    aspect-ratio:520/232;padding:9px 12px;border-radius:12px;overflow:hidden;color:white;
+    background:repeating-linear-gradient(125deg,transparent 0 15px,#ffffff0a 15px 16px),
+      linear-gradient(110deg,#0a1b33 28%,#164281)}
+  .entry-cover .cover-brand{height:15px;width:auto;filter:brightness(0) invert(1)}
+  .cover-title{font-size:1rem;font-weight:750;line-height:1.1;text-wrap:balance}
+  .entry-cover.with-image .cover-title{max-width:56%}
+  .cover-portrait{position:absolute;right:8px;top:8%;height:84%;width:auto;border-radius:8px}
+  .entry-cover.has-cover{display:block;padding:0}
+  .entry-cover.has-cover img{display:block;width:100%;height:100%;object-fit:contain}
   .tool:hover{transform:translateY(-5px); border-color:var(--card-accent);
               background:var(--panel-hi); box-shadow:var(--shadow)}
   .tool:hover::after{box-shadow:inset 0 0 34px -12px var(--card-accent)}
@@ -579,6 +588,7 @@
 
   /* ===== Render dos cartões ===== */
   const grid = document.getElementById("grid");
+  const brandImage = document.querySelector(".brand-logo").getAttribute("src");
   grid.innerHTML = TOOLS.map(t => {
     const host = t.url.replace(/^https?:\/\//, "").replace(/\/+$/, "");
     const offline = t.offline === true;
@@ -589,7 +599,12 @@
       <a class="tool${offline ? " is-offline" : ""}" role="listitem" href="${t.url}"
          style="--card-accent:${t.accent}" aria-label="Abrir ${t.name}${offline ? " (fora do ar)" : ""}">
         <div class="tool-top">
-          ${t.cover ? `<img class="lion-preview" src="${t.cover}" alt="">` : t.image ? `<img class="henry-preview" src="${t.image}" alt="Henry 8D">` : `<div class="icon" aria-hidden="true">${t.emoji}</div>`}
+          <div class="entry-cover${t.cover ? " has-cover" : t.image ? " with-image" : ""}" aria-hidden="true">
+            ${t.cover ? `<img src="${t.cover}" alt="">` : `
+              <img class="cover-brand" src="${brandImage}" alt="">
+              <span class="cover-title">${t.name}</span>
+              ${t.image ? `<img class="cover-portrait" src="${t.image}" alt="">` : ""}`}
+          </div>
           ${alertHtml}
         </div>
         <h2 class="tool-name">${t.name}</h2>
