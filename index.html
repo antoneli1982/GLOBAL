@@ -139,7 +139,17 @@
   .toggle:focus-visible{outline:2px solid var(--amber); outline-offset:2px}
 
   /* ---------- Tool grid ---------- */
-  .grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(258px,1fr));
+  .searchbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  .searchbox{display:flex;align-items:center;gap:10px;flex:1 1 300px;max-width:540px;
+             padding:0 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+  .searchbox:focus-within{outline:2px solid var(--amber)}
+  .searchbox svg{color:var(--amber);flex:none}
+  .searchbox input{width:100%;min-width:0;height:46px;border:0;outline:0;background:transparent;
+                   font:inherit;font-size:1rem;color:var(--ink)}
+  .searchbox input::placeholder,.searchbar output{color:var(--ink-dim)}
+  .searchbar output{font-size:.88rem}
+  .tool[hidden]{display:none}
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(258px,1fr));
         gap:16px; align-content:start}
 
   .tool{
@@ -378,6 +388,15 @@
     </header>
 
     <main>
+      <div class="searchbar" role="search">
+        <label class="searchbox">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/>
+          </svg>
+          <input id="toolSearch" type="search" placeholder="Pesquisar ferramentas" aria-label="Pesquisar por nome ou descrição" aria-controls="grid">
+        </label>
+        <output id="searchCount" for="toolSearch" aria-live="polite"></output>
+      </div>
       <div class="grid" id="grid" role="list"></div>
       <noscript>Ative o JavaScript para visualizar as ferramentas, ou acesse os endereços diretamente.</noscript>
     </main>
@@ -607,6 +626,25 @@
         </div>
       </a>`;
   }).join("");
+
+  const toolSearch = document.getElementById("toolSearch");
+  const searchCount = document.getElementById("searchCount");
+  const normalizeText = text => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const searchTexts = TOOLS.map(t => normalizeText(t.name + " " + t.desc));
+  function filterTools(){
+    const terms = normalizeText(toolSearch.value).trim().split(/\s+/);
+    let count = 0;
+    searchTexts.forEach((text, i) => {
+      const match = terms.every(term => text.includes(term));
+      grid.children[i].hidden = !match;
+      if (match) count++;
+    });
+    searchCount.textContent = count === 0 ? "Nenhuma ferramenta encontrada. Tente outro termo."
+      : count === 1 ? "1 ferramenta" : count + " ferramentas";
+  }
+  toolSearch.addEventListener("input", filterTools);
+  window.addEventListener("pageshow", filterTools);
+  filterTools();
 
   /* ===== Relógio ao vivo ===== */
   const clock = document.getElementById("clock");
